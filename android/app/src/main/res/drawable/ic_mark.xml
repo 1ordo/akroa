@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- The mark: an A with a dot. One colour, so it works as a status bar icon. -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.304,18.244 10.704,3.844a1.5,1.5 0,0 1,2.592 0l8.4,14.4a1.5,1.5 0,0 1,-2.592 1.512L12,7.578 4.896,19.756a1.5,1.5 0,0 1,-2.592 -1.512z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,16.8m-2.4,0a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0" />
+</vector>

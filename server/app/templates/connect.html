@@ -1,0 +1,91 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% block title %}Connect · {{ brand }}{% endblock %}
+{% block main %}
+<div class="pane"><div class="col connect">
+<h1 class="h1" tabindex="-1" data-focus>Connect</h1>
+<p class="lead">Let Claude read your Work recordings, or reach this server from your own scripts. Each way uses a token. A token is shown only when you ask for it, and hidden again after a minute.</p>
+
+<section data-codes="claude">
+<h2 class="group">Claude</h2>
+<p class="say">Claude gets the read-only token. It can read Work recordings that are done, their points and the memory you approved. It cannot change or delete anything, and a Private recording is never there.</p>
+
+<h3>Claude Code</h3>
+<p class="say">Run this once in a terminal. After that, ask Claude about your meetings in any session.</p>
+<div class="codebox"><pre dir="ltr" data-code="claude_code">{{ codes.claude_code }}</pre><button class="quiet" type="button" data-copy>Copy</button></div>
+
+<h3>Claude desktop app</h3>
+<p class="say">Open Settings, then Developer, then Edit Config. Put this in the file, or add the <code>{{ codes.name }}</code> part to the <code>mcpServers</code> you already have, and start the app again. The computer needs Node.js.</p>
+<div class="codebox"><pre dir="ltr" data-code="desktop">{{ codes.desktop }}</pre><button class="quiet" type="button" data-copy>Copy</button></div>
+
+<p class="row"><button class="primary" type="button" data-show-codes>Show with the token</button><span class="soft" data-codes-note hidden>Shown for one minute</span></p>
+
+<h3>Any other MCP client</h3>
+<dl class="facts">
+  <dt>Address</dt><dd><code dir="ltr">{{ url }}/mcp/</code></dd>
+  <dt>Transport</dt><dd>Streamable HTTP, one <code>POST</code> per message</dd>
+  <dt>Header</dt><dd><code dir="ltr">Authorization: Bearer</code> and the read-only token</dd>
+</dl>
+<p class="say">claude.ai in a browser and the Claude phone app only connect to a server that signs in with OAuth or needs no token. This server wants its token in a header, so they cannot connect yet.</p>
+
+<h3>What Claude can ask for</h3>
+<table class="list">
+  {% for tool in tools %}<tr><th scope="row"><code>{{ tool.name }}</code></th><td>{{ tool.what }}</td></tr>
+  {% endfor %}
+</table>
+</section>
+
+<section data-codes="api">
+<h2 class="group">The API</h2>
+<p class="say">For your own scripts and apps. This uses the app token, the one the Mac and Android apps use. It can upload, change and delete, so treat it like a password.</p>
+<dl class="facts">
+  <dt>Address</dt><dd><code dir="ltr">{{ url }}/api/v1/</code></dd>
+  <dt>Header</dt><dd><code dir="ltr">Authorization: Bearer</code> and the app token</dd>
+  <dt>Answers</dt><dd>JSON. An error is <code dir="ltr">{"error": {"code", "message"}}</code></dd>
+</dl>
+<h3>Try it</h3>
+<div class="codebox"><pre dir="ltr" data-code="curl">{{ codes.curl }}</pre><button class="quiet" type="button" data-copy>Copy</button></div>
+<p class="row"><button type="button" data-show-codes>Show with the token</button><span class="soft" data-codes-note hidden>Shown for one minute</span></p>
+
+<h3>Every route</h3>
+<table class="list routes">
+  {% for r in routes %}<tr><th scope="row"><code dir="ltr"><b>{{ r.method }}</b> {{ r.path }}</code></th><td>{{ r.what }}</td></tr>
+  {% endfor %}
+</table>
+<p class="say">Every field, every error and the rules behind them are in <code>docs/api.md</code> in the repository. The MCP guide is <code>docs/connect.md</code>.</p>
+</section>
+
+<section>
+<h2 class="group">Object storage</h2>
+<p class="say">A copy outside this machine, in a bucket that speaks the S3 protocol: Cloudflare R2, Backblaze B2, Hetzner, MinIO, Amazon S3 and the like. The folder in the bucket holds what this server holds and nothing more. What you delete or forget here is removed there, and sound leaves there after the same {{ audio_days }} days.</p>
+{% if storage.linked %}
+<p class="state {{ 'bad' if storage.last and not storage.last.ok else 'good' }}" data-storage-state>
+  {% if not storage.last %}Linked to <b dir="ltr">{{ storage.bucket }}/{{ storage.prefix }}</b>. The first copy runs within the hour, or now.
+  {% elif storage.last.ok %}In step with <b dir="ltr">{{ storage.bucket }}/{{ storage.prefix }}</b>: {{ storage.last.held }} {{ 'file' if storage.last.held == 1 else 'files' }} there, checked {{ storage_checked }}.
+  {% else %}Not in step with <b dir="ltr">{{ storage.bucket }}/{{ storage.prefix }}</b>. {{ storage.last.error }}. The server tries again every hour.{% endif %}
+</p>
+{% endif %}
+<form class="card-form" data-storage>
+  <div class="fields two">
+    <label><span>Address of the service</span><input name="endpoint" value="{{ storage.endpoint or '' }}" placeholder="s3.example.com" dir="ltr" required autocomplete="off" spellcheck="false"></label>
+    <label><span>Bucket</span><input name="bucket" value="{{ storage.bucket or '' }}" dir="ltr" required autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="fields two">
+    <label><span>Folder in the bucket</span><input name="prefix" value="{{ (storage.prefix or 'akroa/').rstrip('/') }}" dir="ltr" required autocomplete="off" spellcheck="false"></label>
+    <label><span>Region</span><input name="region" value="{{ storage.region or '' }}" placeholder="us-east-1, or auto on R2" dir="ltr" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="fields two">
+    <label><span>Access key</span><input name="access_key" dir="ltr" autocomplete="off" spellcheck="false" {% if storage.linked %}placeholder="{{ storage.access_key }} saved. Leave empty to keep it."{% else %}required{% endif %}></label>
+    <label><span>Secret key</span><input name="secret_key" type="password" dir="ltr" autocomplete="new-password" {% if storage.linked %}placeholder="Saved. Leave empty to keep it."{% else %}required{% endif %}></label>
+  </div>
+  <label class="toggle"><input type="checkbox" name="sound" {% if storage.sound %}checked{% endif %}><i aria-hidden="true"></i>Also copy the sound of Work recordings</label>
+  <div class="row end">
+    {% if storage.linked %}<button type="button" class="quiet" data-storage-unlink data-where="{{ storage.bucket }}/{{ storage.prefix }}">Unlink</button>
+    <button type="button" data-storage-sync>Copy now</button>{% endif %}
+    <button type="submit" class="primary">{{ 'Check and save' if storage.linked else 'Check and link' }}</button>
+  </div>
+</form>
+<p class="say">What goes there: the copies of the database, which hold everything this server knows, the titles of Private recordings included. The sound of a Private recording stays on this machine, and so does the sound of a recording that still waits for you to say it was work. The key is tried before it is saved and is never shown again. Turn off versioning and object lock on the bucket, or the service keeps what you removed here.</p>
+</section>
+</div></div>
+{% endblock %}

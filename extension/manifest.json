@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Akroa",
+  "version": "0.1.0",
+  "description": "Records the Google Meet or Teams call in this tab with the Akroa app on your Mac. Only when you press Record.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "offscreen", "storage", "activeTab"],
+  "background": { "service_worker": "src/background.js" },
+  "action": {
+    "default_title": "Akroa",
+    "default_popup": "src/popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*",
+        "https://teams.microsoft.com/*",
+        "https://teams.live.com/*",
+        "https://teams.cloud.microsoft/*"
+      ],
+      "js": ["src/detect.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

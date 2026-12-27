@@ -1,0 +1,21 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% block title %}Pair · {{ brand }}{% endblock %}
+{% block main %}
+<div class="pane"><div class="col">
+<h1 class="h1" tabindex="-1" data-focus>Pair a device</h1>
+<p class="lead">The code holds this server's address and the app token. Show it only to your own phone.</p>
+<div class="pair">
+  <div class="qr" data-qr>
+    <button class="primary" type="button" data-show-code>Show the pairing code</button>
+  </div>
+  <div class="steps">
+    <h2 class="group">Android</h2>
+    <ol><li>Open the app, then Settings, then Scan pairing code.</li><li>Point the camera at the code. It hides after a minute.</li></ol>
+    <p><a class="button" data-pair-link data-native hidden>Open in the app on this phone</a></p>
+    <h2 class="group">Mac</h2>
+    <ol><li>Open the menu bar app, then Settings, then Server.</li><li>Address: <code dir="ltr">{{ url }}</code></li><li>Token: the app token. The <a href="/connect">Connect</a> page shows it under The API.</li></ol>
+  </div>
+</div>
+</div></div>
+{% endblock %}

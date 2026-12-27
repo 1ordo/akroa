@@ -1,0 +1,22 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% from "bits.html" import mark %}
+{% block title %}Sign in · {{ brand }}{% endblock %}
+{% block body_class %}gate{% endblock %}
+{% block shell %}
+<main class="signin">
+  <div class="panel">
+  <div class="tile">{{ mark() }}</div>
+  <h1>Sign in to {{ brand }}</h1>
+  <form method="post" action="/login" data-busy-form>
+    {% if next and next != "/" %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label for="token">App token</label>
+    <input id="token" name="token" type="password" autocomplete="current-password" required autofocus
+           {% if error %}aria-invalid="true" aria-describedby="err"{% else %}aria-describedby="help"{% endif %}>
+    {% if error %}<p class="error" id="err" role="alert">{{ error }}</p>{% endif %}
+    <button class="primary" type="submit"><span>Sign in</span></button>
+  </form>
+  </div>
+  <p class="hint" id="help">The token is in the server's <code>.env</code> file.</p>
+</main>
+{% endblock %}

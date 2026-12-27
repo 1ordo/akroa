@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+[Unit]
+Description=Akroa: look at main every five minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target

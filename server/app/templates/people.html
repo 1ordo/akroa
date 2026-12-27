@@ -1,0 +1,72 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% from "bits.html" import source, firm_chips %}
+{% block title %}Memory · {{ brand }}{% endblock %}
+{% block main %}
+<div class="pane"><div class="col">
+<h1 class="h1" tabindex="-1" data-focus>Memory</h1>
+<p class="lead">What Claude may know from Work recordings: people you said yes to, and decisions, promises, dates, roles and projects. A voice you chose to remember is listed with its person and never leaves this server. Only remember a voice when that person agrees.</p>
+
+<form class="add" data-add="/web/people" data-done="Added">
+  <input name="name" placeholder="Add a person" maxlength="60" dir="auto" required aria-label="Name">
+  <input name="role" placeholder="Role" maxlength="60" dir="auto" aria-label="Role, if you like">
+  <input name="note" placeholder="A note, in your words" maxlength="300" dir="auto" aria-label="A note about this person, if you like">
+  <button type="submit">Add</button>
+</form>
+{{ firm_chips(firms, firm, '/people') }}
+
+{% if people %}
+<h2 class="group">People <span class="n">{{ people | length }}</span></h2>
+<ul class="items">
+  {% for p in people %}
+  <li class="ask-card" data-item>
+    <div class="row">
+      <h3><span dir="auto">{{ p.name }}</span>{% if p.role %} <span class="meta" dir="auto">{{ p.role }}</span>{% endif %}</h3>
+      <span class="grow"></span>
+      <button class="quiet danger-text" data-act="/web/people/{{ p.id }}/forget" data-confirm="Forget {{ p.name }}?" data-confirm-text="This removes the person and every fact about them. Recordings are not touched." data-confirm-yes="Forget" data-done="{{ p.name }} is forgotten">Forget</button>
+    </div>
+    <form class="term note-row" data-save="/web/people/{{ p.id }}/note" data-done="Note saved">
+      <input name="note" value="{{ p.note }}" maxlength="300" dir="auto" placeholder="A note about {{ p.name }}, in your words" autocomplete="off" aria-label="Your note about {{ p.name }}">
+      <button class="quiet" type="submit" disabled>Save</button>
+    </form>
+    {% if p.voice %}
+    <div class="remembered" data-item>
+      <div class="row">
+        <h4>Voice remembered <span class="meta">{{ p.voice | length }} {{ 'sample' if p.voice | length == 1 else 'samples' }}, kept as numbers, never as sound</span></h4>
+        <span class="grow"></span>
+        <button class="quiet danger-text" data-act="/web/people/{{ p.id }}/forget-voice" data-then="refresh" data-confirm="Forget {{ 'your' if p.me else p.name + '’s' }} voice?" data-confirm-text="Every sample of this voice is removed, and the names it gave in other recordings come off. {{ 'You stay' if p.me else p.name + ' stays' }} in memory." data-confirm-yes="Forget voice" data-done="Voice forgotten">Forget this voice</button>
+      </div>
+      <ul class="samples">
+        {% for s in p.voice %}<li data-item><a href="/recordings/{{ s.rec }}" dir="auto">{{ s.title or 'Untitled recording' }}</a><span class="meta">{{ s.day }} · {{ s.where }} · {{ s.length }}</span>
+          <button class="quiet" data-act="/web/voices/{{ s.id }}/remove" data-then="refresh" data-done="Sample removed" aria-label="Remove this voice sample">Remove</button></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% if p.facts %}
+    <ul class="facts">
+      {% for f in p.facts %}<li data-item><span class="kind">{{ f.kind }}</span><span class="fact-text"><span dir="auto">{{ f.text }}</span>{% if f.company %} <span class="tag firm" dir="auto">{{ f.company }}</span>{% endif %}</span>{{ source(f) }}
+        <button class="quiet" data-act="/web/facts/{{ f.id }}/reject" data-done="Fact removed" aria-label="Remove this fact">Remove</button></li>{% endfor %}
+    </ul>
+    {% else %}<p class="hint">No facts yet.</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if general %}
+<h2 class="group">Facts about no one <span class="n">{{ general | length }}</span></h2>
+<ul class="facts">
+  {% for f in general %}<li data-item><span class="kind">{{ f.kind }}</span><span class="fact-text"><span dir="auto">{{ f.text }}</span>{% if f.company %} <span class="tag firm" dir="auto">{{ f.company }}</span>{% endif %}</span>{{ source(f) }}
+    <button class="quiet" data-act="/web/facts/{{ f.id }}/reject" data-done="Fact removed" aria-label="Remove this fact">Remove</button></li>{% endfor %}
+</ul>
+{% endif %}
+
+{% if not people and not general %}
+{% if firm is not none %}
+<div class="state"><h2>Nothing kept for this company</h2><p><a href="/people">Show all of memory</a></p></div>
+{% else %}
+<div class="state"><h2>Memory is empty</h2><p>After a Work recording, the people and facts it proposes wait in <a href="/review">Review</a>.</p></div>
+{% endif %}
+{% endif %}
+</div></div>
+{% endblock %}

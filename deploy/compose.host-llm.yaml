@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# For a language model that runs on this machine itself and not in Docker:
+# Ollama, LM Studio, llama.cpp and the like. The server reaches it by the
+# name host.docker.internal, and the stack no longer needs LLM_NETWORK.
+#
+#   In .env:  COMPOSE_FILE=compose.yaml:compose.cpu.yaml:compose.host-llm.yaml
+#             POINTS_URL=http://host.docker.internal:11434/v1
+#
+# On Linux the model server must listen on more than 127.0.0.1 for a
+# container to reach it. See docs/install.md.
+services:
+  akroa-server:
+    networks: !override [internal, edge]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  llm: !reset null

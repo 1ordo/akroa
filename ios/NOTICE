@@ -1,0 +1,18 @@
+Akroa for iPhone
+Copyright 2026 Mohamed Yousry
+
+Licensed under the Apache License, Version 2.0, with the Commons Clause
+License Condition v1.0. The licence does not grant the right to sell the
+software. See LICENSE.
+
+Parts that come from others
+
+  Icons
+    The symbols on buttons are SF Symbols, drawn by iOS itself. None are in this repository.
+
+  Shared code
+    The AppCore library in ../mac, by the same author, under the same licence.
+    Parts of it are adapted from MIT licensed projects. Their notices are in
+    ../mac/THIRD_PARTY_NOTICES.md.
+
+The app links only Apple's own frameworks. It uses no analytics and no crash reporting service.

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# Only for a public address. It puts the server on the Docker network of the
+# reverse proxy you already run, so the proxy can reach it by name. The
+# server's own port stays on 127.0.0.1. See "A public address" in README.md.
+#
+#   In .env:  PROXY_NETWORK=<the proxy's network>
+#             COMPOSE_FILE=compose.yaml:compose.public.yaml
+services:
+  akroa-server:
+    networks: [internal, edge, llm, proxy]
+
+networks:
+  # Your proxy's network. This stack never creates, changes or removes it.
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK}

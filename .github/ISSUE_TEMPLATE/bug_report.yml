@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+name: Bug
+description: Something does not work as the docs say
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [known issues](https://github.com/1ordo/akroa/blob/main/docs/known-issues.md) first.
+        Never paste a real recording, transcript, name, token or server address. For a security problem use the Security tab, not this form.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - Server and web page
+        - Speech service
+        - Install and update scripts
+        - Mac app
+        - iPhone app
+        - Android app
+        - Browser extension
+        - MCP or API
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: The steps, in order. Commands and settings help, with tokens and addresses removed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The message on screen, or the lines from the log. Logs hold counts and timings, no words, so they are safe to paste. Check anyway.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or the commit from `git rev-parse --short HEAD`. For an app, its version in Settings.
+    validations:
+      required: true
+  - type: textarea
+    id: machine
+    attributes:
+      label: Your setup
+      description: Operating system, Docker or not, CPU or which GPU, which transcription server and which language model.

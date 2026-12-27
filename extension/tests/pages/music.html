@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-Akroa -->
+<!-- A stand-in for a tab that plays music, for tests only: a second generated
+     tone at another pitch, so a recording shows by frequency whether it got in. -->
+<meta charset="utf-8">
+<title>Stand-in music</title>
+<style>
+  body { font: 15px system-ui; margin: 40px; background: #111; color: #eee; }
+  button { font: inherit; padding: 8px 14px; }
+</style>
+<h1>Stand-in music</h1>
+<button id="play">Play</button>
+<p id="state">Silent</p>
+<script>
+  const loudness = Number(new URLSearchParams(location.search).get("gain")) || 0.25;
+  const hz = Number(new URLSearchParams(location.search).get("hz")) || 1320;
+  document.getElementById("play").onclick = () => {
+    const context = new AudioContext();
+    const tone = context.createOscillator();
+    tone.frequency.value = hz;
+    const level = context.createGain();
+    level.gain.value = loudness;
+    tone.connect(level).connect(context.destination);
+    tone.start();
+    document.getElementById("state").textContent = "Playing";
+  };
+</script>

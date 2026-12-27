@@ -1,0 +1,38 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% from "bits.html" import firm_chips, firm_options %}
+{% block title %}Words · {{ brand }}{% endblock %}
+{% block main %}
+<div class="pane"><div class="col">
+<h1 class="h1" tabindex="-1" data-focus>Words</h1>
+<p class="lead">Names and terms spelled your way, and what they mean. A meaning is only ever what you type here.</p>
+<form class="card-form" data-add="/web/words" data-done="Taught">
+  <div class="fields {{ 'word-new' if firms else 'two' }}">
+    <label><span>Word or name</span><input name="word" maxlength="40" dir="auto" required autocomplete="off"></label>
+    <label><span>What it means</span><input name="meaning" maxlength="300" dir="auto" placeholder="Optional" autocomplete="off"></label>
+    {% if firms %}<label><span>Belongs to</span><select name="company_id">{{ firm_options(firms, firm) }}</select></label>{% endif %}
+  </div>
+  <div class="row end"><button type="submit">Teach</button></div>
+</form>
+{{ firm_chips(firms, firm, '/words', shared=shared) }}
+{% if words %}
+<ul class="terms">
+  {% for w in words %}
+  <li data-item>
+    <form class="term" data-save="/web/words/{{ w.id }}" data-done="Saved">
+      <b dir="auto" data-word-name>{{ w.word }}</b>
+      <input name="meaning" value="{{ w.meaning }}" maxlength="300" dir="auto" placeholder="What it means" autocomplete="off" aria-label="What {{ w.word }} means">
+      {% if firms %}<select name="company_id" aria-label="The company {{ w.word }} belongs to">{{ firm_options(firms, w.company_id) }}</select>{% endif %}
+      <button class="quiet" type="submit" disabled>Save</button>
+      <button class="quiet" type="button" data-act="/web/words/{{ w.id }}/remove" data-done="Removed" aria-label="Remove {{ w.word }}">Remove</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% elif total %}
+<div class="state"><h2>No words here</h2><p><a href="/words">Show all words</a></p></div>
+{% else %}
+<div class="state"><h2>No words yet</h2><p>Add product names, people and terms that come out wrong. Selecting a word in a Work recording offers to teach it, and fixing a line proposes words in <a href="/review">Review</a>.</p></div>
+{% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/1ordo/akroa/security/advisories/new
+    about: Report it in private. Do not open an issue.
+  - name: Help with an install
+    url: https://github.com/1ordo/akroa/blob/main/docs/troubleshooting.md
+    about: Common problems and how to fix them.

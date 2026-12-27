@@ -1,0 +1,70 @@
+# secrets and local data
+.env
+.env.*
+!.env.example
+data/
+# two folders named data hold test fixtures and the public voice set, and belong in git
+!server/tests/data/
+!speech/app/data/
+*.sqlite
+*.sqlite-*
+*.db
+*.sql
+offsite.json
+*.keystore
+*.jks
+*.p12
+*.pem
+*.mobileprovision
+keystore.properties
+local.properties
+
+# what an install leaves beside the code
+rollback-*/
+auto-update/
+incoming/
+
+# sound never goes in git. Tests make their own tones.
+*.aac
+*.m4a
+*.wav
+*.caf
+*.mp3
+*.mp4
+*.opus
+*.ogg
+*.flac
+*.webm
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build output
+dist/
+build/
+.build/
+DerivedData/
+.gradle/
+*.apk
+*.aab
+*.dmg
+*.ipa
+*.xcarchive
+
+# editors and systems
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# models are fetched, never committed
+*.onnx
+*.tar.bz2
+*.safetensors
+*.gguf
+
+# the iPhone project is made from ios/project.yml by xcodegen
+ios/Akroa.xcodeproj/

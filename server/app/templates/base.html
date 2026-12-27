@@ -1,0 +1,53 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}{{ brand }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ version }}">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<script src="/static/theme.js?v={{ version }}"></script>
+<script src="/static/app.js?v={{ version }}" defer></script>
+</head>
+{% from "bits.html" import mark %}
+<body class="{% block body_class %}app{% endblock %}">
+{% block shell %}
+<a class="skip" href="#main">Skip to the page</a>
+<div class="side">
+  <a class="brand" href="/">{{ mark() }}<span>{{ brand }}</span></a>
+  <nav class="nav" aria-label="Pages" data-nav>
+    <a href="/" {% if active == 'home' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Recordings</span></a>
+    <a href="/review" {% if active == 'review' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Review</span>{% if counts.review %}<b class="count" data-review-count>{{ counts.review }}</b><span class="sr"> waiting</span>{% endif %}</a>
+    <a href="/people" {% if active == 'people' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Memory</span></a>
+    <a href="/companies" {% if active == 'companies' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V7.500l7-3V20M11 10l9 2.500V20M3 20h18M7.500 10v.01M7.500 13.500v.01M7.500 17v.01M15.500 15v.01M15.500 17.500v.01"/></svg><span>Companies</span></a>
+    <a href="/words" {% if active == 'words' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18L10 6l5 12M7 14h6M17 10v8M17 13.5c.5-2 4-2 4 .5V18"/></svg><span>Words</span></a>
+    <a href="/pair" {% if active == 'pair' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg><span>Pair</span></a>
+    <a href="/connect" {% if active == 'connect' %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 14.500l5-5M10.500 6.500l1.300-1.300a4.200 4.200 0 0 1 6 6l-1.300 1.300M13.500 17.500l-1.300 1.300a4.200 4.200 0 0 1-6-6l1.300-1.300"/></svg><span>Connect</span></a>
+  </nav>
+  <form method="post" action="/logout" class="foot">
+    <button class="plain" type="button" data-theme-toggle aria-label="Switch between dark and light"><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg><span class="to-light">Light</span><span class="to-dark">Dark</span></button>
+    <button class="plain" type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h9"/></svg><span>Sign out</span></button>
+  </form>
+</div>
+<main id="main" class="{% block main_class %}single{% endblock %}">
+{% block main %}{% endblock %}
+</main>
+{% endblock %}
+<div class="toasts" role="status" aria-live="polite"></div>
+<dialog class="ask">
+  <form method="dialog">
+    <h2 data-ask-title></h2>
+    <p data-ask-text></p>
+    <div class="row end">
+      <button value="no">Cancel</button>
+      <button value="alt" data-ask-alt hidden></button>
+      <button class="danger" value="yes" data-ask-yes>Delete</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

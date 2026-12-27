@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# For a transcription server you already run, on this machine or another.
+# It removes this stack's own model server and points the speech service at
+# yours. Any server with the OpenAI-style /v1/audio/transcriptions route
+# that answers response_format=verbose_json will do.
+#
+#   In .env:  COMPOSE_FILE=compose.yaml:compose.own-asr.yaml
+#             ASR_URL=http://host.docker.internal:8080
+#             ASR_MODEL=<the model name that server answers to>
+#
+# The speech service leaves its closed network for this, to reach the
+# address you gave. Nothing of it is published.
+services:
+  akroa-server:
+    environment:
+      SPEECH_MODEL: asr
+
+  speech:
+    environment:
+      ASR_BACKENDS: '{"asr": {"url": "${ASR_URL:-http://host.docker.internal:8080}", "model": "${ASR_MODEL:-whisper}"}}'
+      DEFAULT_MODEL: asr
+    depends_on: !reset {}
+    networks: [internal, reach]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  asr: !reset null
+
+networks:
+  reach:
+    driver: bridge

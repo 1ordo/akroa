@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# The checks that run on every pull request and on main.
+#
+# They read the code and nothing else: no secret, no deploy, no write
+# access. The trigger is `pull_request`, never `pull_request_target`, so a
+# pull request from a fork runs with a read-only token. Keep it that way,
+# and never add a self-hosted runner to this repository.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run pytest -q
+        working-directory: server
+
+  speech:
+    name: speech
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install fastapi httpx numpy pytest python-multipart
+      - run: python -m pytest -q tests
+        working-directory: speech
+
+  deploy:
+    name: deploy scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      # A pretend Docker stands in for the real one. Nothing is deployed.
+      - run: sudo bash deploy/tests/test_updates.sh
+      - name: the compose files still fit together
+        working-directory: deploy
+        run: |
+          cp .env.example .env
+          for files in compose.yaml compose.yaml:compose.public.yaml \
+                       compose.yaml:compose.cpu.yaml:compose.ollama.yaml \
+                       compose.yaml:compose.cpu.yaml:compose.nvidia.yaml:compose.host-llm.yaml \
+                       compose.yaml:compose.own-asr.yaml:compose.host-llm.yaml; do
+            echo "== $files"
+            COMPOSE_FILE=$files LLM_NETWORK=llm ASR_IMAGE=example/asr PROXY_NETWORK=proxy \
+              docker compose config --quiet
+          done
+
+  extension:
+    name: extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test tests/detect.test.js
+        working-directory: extension
+
+  android:
+    name: android core
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: ./gradlew :core:test --no-daemon
+        working-directory: android
+
+  mac:
+    name: mac and shared Swift code
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: swift test
+        working-directory: mac

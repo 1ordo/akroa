@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# For a machine with no language model yet. It adds Ollama to the stack, on
+# a network of its own, and the server calls it there. Nothing of Ollama is
+# published outside Docker. The stack no longer needs LLM_NETWORK.
+#
+#   In .env:  COMPOSE_FILE=compose.yaml:compose.cpu.yaml:compose.ollama.yaml
+#             POINTS_URL=http://llm:11434/v1
+#             POINTS_MODEL=<a model you pulled>
+#
+#   Pull the model once:  docker compose exec llm ollama pull <model>
+services:
+  llm:
+    image: ${OLLAMA_IMAGE:-ollama/ollama}
+    restart: unless-stopped
+    volumes:
+      - llm-models:/root/.ollama
+    networks: [llm]
+    mem_limit: ${LLM_MEMORY:-12g}
+    # With an NVIDIA GPU and the NVIDIA Container Toolkit, give it the GPU:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  llm-models:
+
+networks:
+  llm: !override
+    driver: bridge

@@ -1,0 +1,65 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% from "bits.html" import source %}
+{% block title %}Review · {{ brand }}{% endblock %}
+{% block main %}
+<div class="pane"><div class="col">
+<h1 class="h1" tabindex="-1" data-focus>Review</h1>
+<p class="lead">Nothing is remembered or given to Claude until you say yes.</p>
+
+{% if not people and not facts and not words %}
+<div class="state"><h2>All clear</h2><p>Nothing is waiting.</p></div>
+{% endif %}
+
+{% if people %}
+<h2 class="group">People <span class="n">{{ people | length }}</span></h2>
+<ul class="items">
+  {% for p in people %}
+  <li class="ask-card" data-item>
+    <h3><span dir="auto">{{ p.name }}</span>{% if p.role %} <span class="meta" dir="auto">{{ p.role }}</span>{% endif %}</h3>
+    {% if p.facts %}
+    <ul class="facts">
+      {% for f in p.facts %}<li><span class="kind">{{ f.kind }}</span><span class="fact-text"><span dir="auto">{{ f.text }}</span></span>{{ source(f) }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if p.checking %}<p class="hint">{{ p.checking }} more about {{ p.name }} {{ 'needs' if p.checking == 1 else 'need' }} a separate check below. A yes here does not keep {{ 'it' if p.checking == 1 else 'them' }}.</p>{% endif %}
+    <div class="row end">
+      <span class="hint">Remember this person{% if p.facts %} and {{ 'this fact' if p.facts | length == 1 else 'these facts' }}{% endif %}?</span>
+      <button data-act="/web/people/{{ p.id }}/forget" data-done="Not remembered">No</button>
+      <button class="primary" data-act="/web/people/{{ p.id }}/approve" data-done="{{ p.name }} is remembered">Yes, remember</button>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if facts %}
+<h2 class="group">Facts to check <span class="n">{{ facts | length }}</span></h2>
+<ul class="items">
+  {% for f in facts %}
+  <li class="ask-card" data-item>
+    <p class="fact"><span class="kind">{{ f.kind }}</span><span class="fact-text"><span dir="auto">{{ f.text }}</span>{% if f.person %} <span class="tag who">{{ f.person }}</span>{% endif %}</span></p>
+    <blockquote dir="auto">{{ f.said }}</blockquote>
+    <div class="row end">
+      {% set why = f.reason or 'needs a look' %}<span class="hint">{{ why[:1] | upper }}{{ why[1:] }}. {{ source(f) }}</span>
+      <button data-act="/web/facts/{{ f.id }}/reject" data-done="Dropped">Drop</button>
+      <button class="primary" data-act="/web/facts/{{ f.id }}/approve" data-done="Kept">Keep</button>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if words %}
+<h2 class="group">Words to teach <span class="n">{{ words | length }}</span> <span class="aside">a taught word is a spelling hint for every later recording</span></h2>
+<ul class="items tight">
+  {% for w in words %}
+  <li class="word" data-item><span dir="auto">{{ w.word }}</span>
+    <button class="quiet" data-act="/web/words/{{ w.id }}/remove" data-done="Dropped" aria-label="Drop {{ w.word }}">Drop</button>
+    <button data-act="/web/words/{{ w.id }}/approve" data-done="Taught" aria-label="Teach {{ w.word }}">Teach</button>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+</div></div>
+{% endblock %}

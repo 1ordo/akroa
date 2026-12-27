@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# The whole stack on one machine: the server, the speech service and the
+# transcription model. The language model for the points is one you already
+# run. This stack only calls it.
+#
+#   cp .env.example .env && chmod 600 .env      then fill it in
+#   docker compose up -d --build
+name: akroa
+
+services:
+  # Named so that it cannot shadow another "server" on the language model's
+  # network, which this container joins and other containers share.
+  akroa-server:
+    container_name: akroa-server
+    build: ${SRC:-..}/server
+    image: akroa/server:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AKROA_DATA_DIR: /data
+      SPEECH_URL: http://speech:9000
+      SPEECH_MODEL: qwen3-asr
+    ports:
+      # This machine only. A proxy reaches the server over a Docker network
+      # (compose.public.yaml), never through this port.
+      - "127.0.0.1:${AKROA_PORT:-8790}:8000"
+    volumes:
+      - ./data:/data
+    networks: [internal, edge, llm]
+    depends_on:
+      speech: { condition: service_healthy }
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 256
+    stop_grace_period: 30s
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  speech:
+    build: ${SRC:-..}/speech
+    image: akroa/speech:local
+    restart: unless-stopped
+    environment:
+      ASR_BACKENDS: '{"qwen3-asr": {"url": "http://asr:8080", "model": "qwen3-asr"}}'
+      DEFAULT_MODEL: qwen3-asr
+      DEFAULT_DIARIZE: "true"
+      ANALYSIS_THREADS: "${ANALYSIS_THREADS:-8}"
+    volumes:
+      - ${SPEECH_MODELS_DIR:-./speech-models}:/models:ro
+    networks: [internal]
+    depends_on:
+      asr: { condition: service_healthy }
+    read_only: true
+    tmpfs: ["/tmp:size=2g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    cpus: ${SPEECH_CPUS:-8}
+    pids_limit: 512
+    logging: *logging
+
+  asr:
+    # Qwen3-ASR 1.7B served with an OpenAI-style transcription route.
+    image: ${ASR_IMAGE}
+    restart: unless-stopped
+    user: "${ASR_USER:-1000:1000}"
+    command: ["gufo", "serve", "--host", "0.0.0.0", "--port", "8080", "asr",
+              "--model", "/models/qwen3-asr-1.7b", "--served-model-name", "qwen3-asr"]
+    volumes:
+      - ${ASR_MODEL_DIR:-./models/qwen3-asr-1.7b}:/models/qwen3-asr-1.7b:ro
+    # GPU access for an AMD machine. Match what your own model server uses.
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+      - /dev/accel/accel0:/dev/accel/accel0
+    group_add: ["${GID_VIDEO:-44}", "${GID_RENDER:-991}"]
+    security_opt: ["label=disable"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      # Loading the model takes a while on a cold start.
+      start_period: 180s
+    mem_limit: 12g
+    logging: *logging
+
+networks:
+  # The speech containers live here. No route to the internet.
+  internal:
+    driver: bridge
+    internal: true
+  # Only the server joins this one, so its port can be published on 127.0.0.1.
+  edge:
+    driver: bridge
+  # The network your language model server is already on. The server joins it
+  # as a client. This stack never creates, changes or removes it.
+  llm:
+    external: true
+    name: ${LLM_NETWORK}

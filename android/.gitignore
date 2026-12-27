@@ -1,0 +1,27 @@
+# Build output
+.gradle/
+build/
+**/build/
+.kotlin/
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing material never belongs here. Keys live outside the repo.
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
+
+# Recordings and test audio never belong here either.
+*.aac
+*.m4a
+*.wav
+*.pcm
+
+# Built apps handed over for installing
+dist/

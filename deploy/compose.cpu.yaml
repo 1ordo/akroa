@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# For a machine with no GPU. It swaps the transcription model server for
+# Speaches, which runs Whisper models on the CPU and speaks the same
+# OpenAI-style route. Slower and less exact than Qwen3-ASR on a GPU, and it
+# runs anywhere.
+#
+#   In .env:  COMPOSE_FILE=compose.yaml:compose.cpu.yaml
+#             ASR_MODEL=Systran/faster-whisper-small
+#
+# The first start downloads the model, so this container alone may reach the
+# internet. See docs/install.md.
+services:
+  akroa-server:
+    environment:
+      SPEECH_MODEL: whisper
+
+  speech:
+    environment:
+      ASR_BACKENDS: '{"whisper": {"url": "http://asr:8000", "model": "${ASR_MODEL:-Systran/faster-whisper-small}"}}'
+      DEFAULT_MODEL: whisper
+
+  asr:
+    image: ${ASR_IMAGE:-ghcr.io/speaches-ai/speaches:latest-cpu}
+    user: !reset null
+    command: !reset null
+    devices: !reset []
+    group_add: !reset []
+    security_opt: !reset []
+    environment:
+      PRELOAD_MODELS: '["${ASR_MODEL:-Systran/faster-whisper-small}"]'
+      # Keep the model in memory between recordings.
+      STT_MODEL_TTL: "-1"
+    volumes: !override
+      - asr-models:/home/ubuntu/.cache/huggingface/hub
+    networks: [internal, fetch]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/health"]
+      start_period: 600s
+    mem_limit: ${ASR_MEMORY:-6g}
+
+volumes:
+  asr-models:
+
+networks:
+  # A way out for the model download. Nothing is published on it.
+  fetch:
+    driver: bridge

@@ -1,0 +1,44 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% block title %}Companies · {{ brand }}{% endblock %}
+{% block main %}
+<div class="pane"><div class="col">
+<h1 class="h1" tabindex="-1" data-focus>Companies</h1>
+<p class="lead">The companies you work with. Each point and fact is tagged with one of them, so a company can be read on its own. What you write here is yours: nothing fills it in for you.</p>
+
+<form class="card-form" data-add="/web/companies" data-done="Added">
+  <div class="fields two">
+    <label><span>Name</span><input name="name" maxlength="60" dir="auto" required autocomplete="off"></label>
+    <label><span>Also called</span><input name="aliases" dir="auto" placeholder="Other names, with commas" autocomplete="off"></label>
+  </div>
+  <label><span>About</span><textarea name="note" rows="2" maxlength="600" dir="auto" placeholder="What it does, who and what belongs to it"></textarea></label>
+  <div class="row end"><button type="submit">Add company</button></div>
+</form>
+
+{% if companies %}
+<h2 class="group">Your companies <span class="n">{{ companies | length }}</span></h2>
+<ul class="items">
+  {% for c in companies %}
+  <li class="ask-card" data-item>
+    <form class="card-form bare" data-save="/web/companies/{{ c.id }}" data-done="Saved">
+      <div class="row">
+        <input class="name-field" name="name" value="{{ c.name }}" maxlength="60" dir="auto" required autocomplete="off" aria-label="Name">
+        <span class="grow"></span>
+        <a class="src" href="/?company={{ c.id }}">{{ c.recordings }} {{ 'recording' if c.recordings == 1 else 'recordings' }}</a>
+        <a class="src" href="/words?company={{ c.id }}">{{ c.words }} {{ 'word' if c.words == 1 else 'words' }}</a>
+      </div>
+      <label><span>Also called</span><input name="aliases" value="{{ c.aliases | join(', ') }}" dir="auto" placeholder="Other names, with commas" autocomplete="off"></label>
+      <label><span>About</span><textarea name="note" rows="2" maxlength="600" dir="auto" placeholder="What it does, who and what belongs to it">{{ c.note }}</textarea></label>
+      <div class="row end">
+        <button class="quiet danger-text" type="button" data-remove-company="{{ c.id }}" data-name="{{ c.name }}" data-recordings="{{ c.recordings }}" data-words="{{ c.words }}">Remove</button>
+        <button class="primary" type="submit" disabled>Save</button>
+      </div>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="state"><h2>No companies yet</h2><p>Add the first one above. From then on, the points of a Work recording say which company each is about.</p></div>
+{% endif %}
+</div></div>
+{% endblock %}

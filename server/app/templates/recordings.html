@@ -1,0 +1,102 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{% extends "base.html" %}
+{% from "bits.html" import pill, mode_tag, firm_chips, firm_options %}
+{% block title %}{% if rec %}{{ rec.title or 'Recording' }}{% elif missing %}Not here{% else %}Recordings{% endif %} · {{ brand }}{% endblock %}
+{% block main_class %}split{% if rec or missing %} has-open{% endif %}{% endblock %}
+{% block main %}
+{# The list keeps its search and its place while recordings open beside it. #}
+<section class="pane" id="list" aria-label="Recordings" data-searched="{{ 'yes' if q else '' }}" data-show="{{ show }}" data-company="{{ firm if firm is not none else '' }}">
+  <div class="list-head">
+    <form class="search" method="post" action="/search" role="search" data-swap="list">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input name="q" type="search" value="{{ q }}" placeholder="Search what was said" dir="auto" aria-label="Search what was said" autocomplete="off">
+      {% if show != 'all' %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+      {% if firm is not none %}<input type="hidden" name="company" value="{{ firm }}">{% endif %}
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    {% set kinds = [('all', 'All'), ('work', 'Work'), ('private', 'Private')] %}
+    {% if q %}
+    <form class="filter" method="post" action="/search" role="group" aria-label="Show" data-swap="list">
+      <input type="hidden" name="q" value="{{ q }}">
+      {% if firm is not none %}<input type="hidden" name="company" value="{{ firm }}">{% endif %}
+      {% for key, label in kinds %}
+      <button class="chip {{ key }}" type="submit" name="show" value="{{ key }}" {% if show == key %}aria-current="true"{% endif %}>{{ label }}</button>
+      {% endfor %}
+    </form>
+    {% if firms %}
+    <form class="filter firms" method="post" action="/search" role="group" aria-label="Company" data-swap="list">
+      <input type="hidden" name="q" value="{{ q }}">
+      {% if show != 'all' %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+      <button class="chip" type="submit" name="company" value="" {% if firm is none %}aria-current="true"{% endif %}>All companies</button>
+      {% for f in firms %}<button class="chip" type="submit" name="company" value="{{ f.id }}" {% if firm == f.id %}aria-current="true"{% endif %}><span dir="auto">{{ f.name }}</span></button>
+      {% endfor %}
+    </form>
+    {% endif %}
+    {% else %}
+    <div class="filter" role="group" aria-label="Show">
+      {% for key, label in kinds %}
+      <a class="chip {{ key }}" href="/?show={{ key }}{% if firm is not none %}&company={{ firm }}{% endif %}" data-swap="list" {% if show == key %}aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+    {{ firm_chips(firms, firm, '/', extra=('show=' ~ show) if show != 'all' else '', swap='list') }}
+    {% endif %}
+  </div>
+  <div class="list-body">
+    {% if q %}
+    <h2 class="group">{{ hits | length }} {{ 'line' if hits | length == 1 else 'lines' }} for “<span dir="auto">{{ q }}</span>”</h2>
+    {% if hits %}
+    <ol class="rows">
+      {% for h in hits %}
+      <li><a class="row hit" href="/recordings/{{ h.id }}#L{{ h.line }}">
+        <time>{{ h.at }}</time>
+        <span class="row-main"><span class="row-title" dir="auto">{{ h.title or 'Untitled recording' }}</span>
+          <span class="hit-text"><b>{{ h.speaker }}</b> <span dir="auto">{{ h.text }}</span></span>
+          <span class="row-meta">{{ h.day }}</span></span>
+        <span class="row-end">{{ mode_tag(h.mode) }}</span>
+      </a></li>
+      {% endfor %}
+    </ol>
+    {% elif not days %}
+    <div class="state"><h2>No line matches</h2><p>Try a shorter word. Arabic and English both work.</p></div>
+    {% endif %}
+    {% if days %}<h2 class="group">Titles</h2>{% endif %}
+    {% endif %}
+
+    {% for day in days %}
+    {% if not q %}<h2 class="group">{{ day.day }}</h2>{% endif %}
+    <ul class="rows">
+      {% for c in day.cards %}
+      <li data-recording="{{ c.id }}" data-status="{{ c.status }}">
+        <a class="row" href="/recordings/{{ c.id }}" {% if rec and rec.id == c.id %}aria-current="true"{% endif %}>
+          <time>{{ c.time }}</time>
+          <span class="row-main"><span class="row-title" dir="auto">{{ c.title or ('Untitled recording' if c.status in ['done', 'waiting', 'unprocessed'] else 'New recording') }}</span>
+            <span class="row-meta">{% if c.status == 'waiting' %}{{ 'Sounds personal' if c.reason == 'personal' else "Can't tell if it's work" }} · {% endif %}{{ c.length }}{% if c.speakers %} · {{ c.speakers }} {{ 'voice' if c.speakers == 1 else 'voices' }}{% endif %}{% if c.points %} · {{ c.points }} {{ 'point' if c.points == 1 else 'points' }}{% endif %}{% for a in c.apps %} · {{ a }}{% endfor %}</span>
+            {% if c.companies %}<span class="row-firms">{% for f in c.companies %}<span class="tag firm" dir="auto">{{ f.name }}</span>{% endfor %}</span>{% endif %}</span>
+          <span class="row-end">{{ pill(c.status) }}{{ mode_tag(c.mode) }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+
+    {% if not days and not q %}
+    <div class="state">
+      {% if total %}
+      <h2>No {{ show if show != 'all' else '' }} recordings{{ ' for this company' if firm is not none else '' }}</h2><p><a href="/" data-swap="list">Show all</a></p>
+      {% else %}
+      <h2>No recordings yet</h2><p>Press record on your Mac or phone. <a href="/pair">Pair a device</a></p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="pane" id="detail" aria-label="{{ 'Recording' if rec else 'No recording open' }}">
+  {% if rec %}{% include "_recording.html" %}
+  {% elif missing %}
+  <div class="state"><h1 tabindex="-1" data-focus>Nothing here</h1><p>This recording does not exist, or it was deleted.</p><p><a class="back-link" href="/">Back to recordings</a></p></div>
+  {% else %}
+  <div class="state idle"><h2>No recording open</h2><p><kbd>↑</kbd> <kbd>↓</kbd> move through the list, <kbd>/</kbd> searches.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ n.title }}</title>
+<link rel="stylesheet" href="/static/notes.css?v={{ version }}">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<script src="/static/notes.js?v={{ version }}" defer></script>
+</head>
+<body>
+<p class="bar"><button type="button" data-print>Print or save as PDF</button><span>To get a PDF, choose Save as PDF in the print window.</span></p>
+<article>
+  <header>
+    <h1 dir="{{ n.title | side }}">{{ n.title }}</h1>
+    <p class="meta">{{ [n.day, n.time, n.span] | select | join(' · ') }}</p>
+    {% if n.company or heard %}<dl class="facts">
+      {% if n.company %}<div><dt>Company</dt><dd dir="auto">{{ n.company }}</dd></div>{% endif %}
+      {% if heard %}<div><dt>Heard</dt><dd dir="auto">{{ heard }}</dd></div>{% endif %}
+    </dl>{% endif %}
+  </header>
+  {% if n.points %}
+  <h2>Points</h2>
+  <ol class="points">
+    {% for p in n.points %}<li dir="{{ p.text | side }}">{{ p.text }}{% if p.company %} <span class="firm">{{ p.company }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if transcript and lines %}
+  <h2>Transcript</h2>
+  <ol class="lines">
+    {% for l in lines %}<li{% if l.opens %} class="opens"{% endif %}><time>{{ l.at }}</time><b dir="auto">{% if l.opens %}{{ l.speaker }}{% endif %}</b><p dir="{{ 'ltr' if l.failed else l.text | side }}"{% if l.failed %} class="failed"{% endif %}>{{ failed if l.failed else l.text }}</p></li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if not n.points and not (transcript and lines) %}<p class="meta">Nothing was made from this recording yet.</p>{% endif %}
+</article>
+</body>
+</html>

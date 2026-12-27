@@ -1,0 +1,228 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+<article class="rec" data-id="{{ rec.id }}" data-status="{{ rec.status }}" data-mode="{{ rec.mode }}"{% if private_kept_only %} data-private-kept-only{% endif %}>
+  <a class="back" href="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Recordings</a>
+  <header class="rec-head">
+    <h1 class="title" dir="auto" contenteditable="plaintext-only" spellcheck="false" data-title data-focus aria-label="Title, click to change">{{ rec.title or 'Untitled recording' }}</h1>
+    <p class="meta">{{ rec.day }} · {{ rec.time }} · {{ rec.length }}{% for a in rec.apps %} · {{ a }}{% endfor %} {{ pill(rec.status) }}</p>
+    {% if rec.error %}<p class="note" data-error>{{ rec.error }}</p>{% endif %}
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Who may see this" data-mode-switch>
+        <i aria-hidden="true"></i>
+        <button type="button" role="radio" aria-checked="{{ 'true' if rec.mode == 'work' else 'false' }}" data-mode="work">Work</button>
+        <button type="button" role="radio" aria-checked="{{ 'true' if rec.mode == 'private' else 'false' }}" data-mode="private">Private</button>
+      </div>
+      <label class="toggle" {% if rec.audio_gone %}hidden{% endif %}><input type="checkbox" data-keep {% if rec.keep_audio %}checked{% endif %}><i aria-hidden="true"></i>Keep the sound</label>
+      {% if firms and rec.tagged and rec.status == 'done' %}
+      <label class="pick"><span>Company</span>
+        <select data-company-all aria-label="The company all of this recording belongs to">
+          <option value="" disabled {% if not rec.company_all %}selected{% endif %}>Each point has its own</option>
+          {% for f in firms %}<option value="{{ f.id }}"{% if rec.company_all and rec.company_id == f.id %} selected{% endif %}>{{ f.name }}</option>{% endfor %}
+          <option value="none"{% if rec.company_all and rec.company_id is none %} selected{% endif %}>No company</option>
+        </select></label>
+      {% endif %}
+    </div>
+    <p class="hint" data-mode-hint>
+      <span data-for="work" {% if rec.mode != 'work' %}hidden{% endif %}>Claude can read this, and it can add to memory.</span>
+      <span data-for="private" {% if rec.mode != 'private' %}hidden{% endif %}>{{ 'Kept as sound only. Nothing is transcribed unless you ask.' if rec.status == 'unprocessed' else 'Only this page and your own apps show it.' }}</span>
+      {% if rec.audio_gone %}The sound was removed. The words stay.{% else %}<span data-keep-hint {% if rec.keep_audio %}hidden{% endif %}>The sound is removed after {{ audio_days }} days.</span>{% endif %}
+      {% if rec.forgotten %}{{ rec.forgotten }} of it were forgotten.{% endif %}
+    </p>
+    <div class="actions">
+      {% if points or lines %}
+      {# Without points the notes are the transcript, so there is nothing to choose. #}
+      {% set ask = '' if points else '?transcript=1' %}
+      <details class="menu" data-export="/recordings/{{ rec.id }}/notes">
+        <summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Export</summary>
+        <div class="menu-box">
+          {% if points and lines %}<label class="toggle"><input type="checkbox" data-export-transcript><i aria-hidden="true"></i>Include the transcript</label>
+          {% else %}<input type="checkbox" data-export-transcript hidden{% if lines %} checked{% endif %}>{% endif %}
+          <button type="button" data-export-copy>Copy</button>
+          <button type="button" data-export-share hidden>Share</button>
+          <a class="button" href="/recordings/{{ rec.id }}/notes.md{{ ask }}" download data-export-link>Download as Markdown</a>
+          <a class="button" href="/recordings/{{ rec.id }}/notes{{ ask }}" target="_blank" rel="noopener" data-export-link>Print or save as PDF</a>
+        </div>
+      </details>
+      {% endif %}
+      {% if rec.status in ['done', 'failed'] %}
+      <details class="menu" data-again>
+        <summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 0 1 13-5l2 2M19.500 4.500V9H15M19.500 12a7.500 7.500 0 0 1-13 5l-2-2M4.500 19.500V15H9"/></svg>Run again</summary>
+        <form class="again" data-again-form data-what="points">
+          <div class="kinds" role="radiogroup" aria-label="What to run again">
+            <button type="button" role="radio" aria-checked="true" data-what="points">Points</button>
+            <button type="button" role="radio" aria-checked="false" data-what="speakers" {% if not lines %}disabled{% endif %}>Speakers</button>
+            <button type="button" role="radio" aria-checked="false" data-what="transcript" {% if rec.audio_gone %}disabled{% endif %}>Transcript</button>
+          </div>
+          <p class="hint" data-for-what="points">Writes the points and the title again from the transcript as it is now. Parts you cut are left out.</p>
+          <p class="hint" data-for-what="speakers" hidden>Looks for the voices you remembered again.{% if not rec.audio_gone %} Set how many people there are, and the sound is heard again to tell them apart.{% endif %}</p>
+          <p class="hint" data-for-what="transcript" hidden>Hears the sound again and writes new lines.{% if rec.fixed %} The {{ rec.fixed }} {{ 'line' if rec.fixed == 1 else 'lines' }} you fixed by hand will be replaced.{% endif %} Names you gave to voices stay, and so do your cuts.</p>
+          {% if firms and rec.tagged %}
+          <label class="pick" data-for-what="points"><span>Company</span>
+            <select name="company"><option value="">As it is now</option>{% for f in firms %}<option value="{{ f.id }}">All of it is {{ f.name }}</option>{% endfor %}<option value="none">No company</option></select></label>
+          {% endif %}
+          <label class="pick" data-for-what="transcript" hidden><span>Language</span>
+            <select name="language"><option value="auto"{% if rec.language == 'auto' %} selected{% endif %}>Whatever is spoken</option>{% for code, name in languages.items() %}<option value="{{ code }}"{% if rec.language == code %} selected{% endif %}>{{ name }} only</option>{% endfor %}</select></label>
+          {% if not rec.audio_gone %}{% for tr in rec.tracks %}
+          <label class="pick" data-for-what="speakers transcript" hidden><span>{{ tr.label }}</span>
+            <select name="speakers_{{ tr.name }}" data-was="{{ rec.speaker_counts.get(tr.name, '') }}"><option value="">Find out</option>{% for n in range(1, max_speakers + 1) %}<option value="{{ n }}"{% if rec.speaker_counts.get(tr.name) == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+          {% endfor %}{% endif %}
+          <div class="row end"><button class="primary" type="submit">Run</button></div>
+        </form>
+      </details>
+      {% elif rec.status not in ['waiting', 'unprocessed'] %}<button type="button" disabled>Run again</button>{% endif %}
+      <span class="grow"></span>
+      <button class="danger-text" type="button" data-delete>Delete</button>
+    </div>
+  </header>
+
+  {% if rec.status in ['receiving', 'queued', 'processing'] %}
+  <p class="working" data-working><i class="spin" aria-hidden="true"></i>{{ {'receiving': 'Waiting for the rest of the sound from the app.', 'queued': 'In line to be transcribed.', 'processing': 'Transcribing and writing the points. Long recordings take a few minutes.'}[rec.status] }}</p>
+  {% endif %}
+
+  {% if rec.status == 'waiting' %}
+  <section class="ask" data-gate aria-label="This recording needs your answer">
+    <h2>{{ 'This sounds personal, so it was not processed.' if rec.reason == 'personal' else "Couldn't tell if this is work." }}</h2>
+    {% if rec.audio_gone %}
+    <p>Its sound was removed after {{ audio_days }} days, so there is nothing left to process.</p>
+    <div class="ask-actions"><button class="quiet danger-text" type="button" data-decide="delete">Delete</button></div>
+    {% else %}
+    <p>Only the opening was heard, and nothing from it was kept. Say what it is.</p>
+    <div class="ask-actions">
+      <button class="primary" type="button" data-decide="work">Process as Work</button>
+      <button type="button" data-decide="private">Keep as Private</button>
+      <button class="quiet danger-text" type="button" data-decide="delete">Delete</button>
+    </div>
+    {% endif %}
+  </section>
+  {% elif rec.status == 'unprocessed' %}
+  <section class="ask" data-gate aria-label="This recording was not processed">
+    <h2>This is Private, so it was not processed.</h2>
+    {% if rec.audio_gone %}
+    <p>Its sound was removed after {{ audio_days }} days, so there is nothing left to process.</p>
+    <div class="ask-actions"><button class="quiet danger-text" type="button" data-decide="delete">Delete</button></div>
+    {% else %}
+    <p>The sound is kept and nothing has read it. Switch it to Work above to get its points and let memory and Claude use them, or get a transcript only you can see.</p>
+    <div class="ask-actions">
+      <button type="button" data-decide="transcribe">Transcribe for my eyes only</button>
+      <button class="quiet danger-text" type="button" data-decide="delete">Delete</button>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if lines and rec.length_ms %}
+  <section class="strip" data-strip data-length="{{ rec.length_ms }}" aria-label="The recording from start to end">
+    <div class="strip-bar" data-strip-bar>
+      {% for b in bars %}<i class="tone{{ b.tone }}" data-l="{{ b.left }}" data-w="{{ b.width }}"></i>{% endfor %}
+      {% for c in cuts %}<button type="button" class="strip-cut" data-cut-restore="{{ c.id }}"{% if rec.status not in ['done', 'failed'] %} disabled{% endif %} data-l="{{ c.left }}" data-w="{{ c.width }}" title="Cut out, {{ c.from }} to {{ c.to }}. Click to put it back." aria-label="Cut out, {{ c.from }} to {{ c.to }}. Put it back."></button>{% endfor %}
+      <span class="strip-sel" data-strip-sel hidden></span>
+      <span class="strip-here" data-strip-here hidden></span>
+    </div>
+    <p class="strip-foot"><span>0:00</span><span class="strip-say" data-strip-say>{% if rec.status in ['done', 'failed'] %}Drag across a stretch to cut it out.{% endif %}</span><span>{{ rec.length }}</span></p>
+  </section>
+  {% endif %}
+
+  {% if rec.points_stale %}
+  <p class="taught" data-stale>You cut or put back a part after the points and the title were written. <button type="button" data-redo>Make points again</button></p>
+  {% endif %}
+
+  {% if rec.taught %}
+  <p class="taught" data-taught>You taught {% for name in rec.taught %}<b dir="auto">{{ name }}</b>{{ ', ' if not loop.last else '' }}{% endfor %} after these points were made. <button type="button" data-redo>Make points again</button></p>
+  {% endif %}
+
+  {% if points %}
+  <section class="block">
+    <h2 class="group">Points{% if firms and rec.tagged %} <span class="aside">each one says which company it is about</span>{% endif %}</h2>
+    <ol class="points">
+      {% for p in points %}
+      <li data-point="{{ p.id }}" dir="{{ p.text | side }}"><span class="point-text">{{ p.text }}</span>{% for n in p.lines %} <a class="ref" href="#L{{ n }}" title="Go to line {{ n }}">{{ n }}</a>{% endfor %}
+        {% if firms and rec.tagged %}<select class="firm{{ ' set' if p.company_id else '' }}" data-point-company data-was="{{ p.company_id or '' }}" aria-label="The company this point is about">
+          <option value="">No company</option>{% for f in firms %}<option value="{{ f.id }}"{% if p.company_id == f.id %} selected{% endif %}>{{ f.name }}</option>{% endfor %}
+        </select>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if facts %}
+  <section class="block" data-memory>
+    <h2 class="group">Memory from this recording</h2>
+    <ul class="facts">
+      {% for f in facts %}
+      <li><span class="kind">{{ f.kind }}</span><span class="fact-text"><span dir="auto">{{ f.text }}</span>{% if f.person and f.status != 'held' %} <span class="tag who">{{ f.person }}</span>{% endif %}{% if f.company %} <span class="tag firm" dir="auto">{{ f.company }}</span>{% endif %}
+        {% if f.status != 'kept' %} <a class="tag wait" href="/review">{{ 'waits for a yes on ' ~ f.person if f.status == 'held' else 'in review' }}</a>{% endif %}</span>
+        <a class="ref" href="#L{{ f.line }}" title="Go to line {{ f.line }}">{{ f.line }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if lines %}
+  <section class="block">
+    <h2 class="group">Voices <span class="aside">a name you type applies to this recording only</span></h2>
+    <ul class="voices">
+      {% for s in rec.speaker_list %}
+      <li data-state="{{ s.state }}"{% if s.me %} data-me{% endif %}{% if s.person_id %} data-person="{{ s.person_id }}"{% endif %}><span class="dot tone{{ s.tone }}" aria-hidden="true"></span><input class="voice" value="{{ s.name }}" data-speaker="{{ s.label }}" data-labels="{{ s.labels }}" data-was="{{ s.name }}" maxlength="60" dir="auto" aria-label="Name of this voice, in this recording only">{% if s.share is not none %}<span class="share" title="Share of the talking">{{ s.share }}%</span>{% endif %}
+        {%- if s.state == 'guess' %}<span class="tag wait" dir="auto">Sounds like {{ s.guess.name }}?</span><button class="quiet" type="button" data-voice="yes" data-who="{{ 'Me' if s.guess.name == 'you' else s.guess.name }}">Yes</button><button class="quiet" type="button" data-voice="no">No</button>
+        {%- elif s.state == 'voice' %}<span class="tag who">by voice</span><button class="quiet" type="button" data-voice="no" title="Take this name off. It will not be suggested for this voice again.">Not {{ 'me' if s.me else 'them' }}</button>
+        {%- elif s.remembered %}<span class="tag firm">voice remembered</span>
+        {%- elif s.state == 'plain' and not s.me %}{% if rec.tagged and not rec.has_me %}<button class="quiet" type="button" data-voice="me">This is me</button>{% endif %}
+        {%- elif rec.can_remember %}<button class="quiet" type="button" data-voice="remember">Remember {{ 'my ' if s.me }}voice</button>
+        {%- endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if rec.can_remember %}<p class="hint voices-note">To have a voice named in later Work recordings, name it here and choose Remember voice. Only remember a voice when that person agrees.</p>{% endif %}
+  </section>
+
+  <section class="block">
+    <h2 class="group">What was said <span class="aside">click a line to fix it{% if rec.tagged %}, select a word to teach it{% endif %}</span>
+      {% if lines|length > 12 %}<label class="find"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg><input type="search" data-find placeholder="Find in this recording" aria-label="Find in this recording" autocomplete="off" spellcheck="false"><span class="find-n" data-find-n aria-live="polite"></span></label>{% endif %}</h2>
+    <ol class="lines"{% if rec.tagged %} data-teach{% endif %}{% if rec.status in ['done', 'failed'] %} data-cuttable{% endif %}>
+      {% for l in lines %}
+      {% if l.cut_head %}
+      <li class="cutrow" data-cut="{{ l.cut_head.id }}">
+        <span class="at">{{ l.cut_head.from }}</span>
+        <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.500" cy="6.500" r="2.500"/><circle cx="6.500" cy="17.500" r="2.500"/><path d="M8.500 8l11 8.500M8.500 16l11-8.500"/></svg><span>Cut out · {{ l.cut_head.span }} · {{ l.cut_head.lines }} {{ 'line' if l.cut_head.lines == 1 else 'lines' }}</span>
+          <button class="quiet" type="button" data-cut-show aria-expanded="false">Show</button><button class="quiet" type="button" data-cut-restore="{{ l.cut_head.id }}"{% if rec.status not in ['done', 'failed'] %} disabled{% endif %}>Put back</button></div>
+      </li>
+      {% endif %}
+      {% if l.pause %}<li class="pause" aria-hidden="false"><span>{{ l.pause }}</span></li>{% endif %}
+      <li id="L{{ l.n }}" class="line{% if l.failed %} failed{% endif %}{% if l.hidden %} is-cut{% endif %}{% if l.cont %} cont{% endif %}{% if l.brief %} brief{% endif %}" data-line="{{ l.id }}" data-n="{{ l.n }}" data-at="{{ l.at }}"{% if l.hidden %} data-in-cut="{{ l.cut or '' }}" hidden{% endif %}>
+        <a class="at" href="#L{{ l.n }}" title="Line {{ l.n }}">{{ l.at }}</a>
+        <div class="said">
+          <b class="tone{{ l.tone }}" data-label="{{ l.label }}">{{ l.speaker }}</b><span class="edited" {% if not l.edited %}hidden{% endif %}>fixed</span>
+          <p dir="{{ l.text | side }}" contenteditable="plaintext-only" spellcheck="false" data-text data-was="{{ l.text }}" aria-label="Line {{ l.n }}, click to fix">{% if l.failed %}(this part could not be transcribed){% else %}{{ l.text }}{% endif %}</p>
+        </div>
+        {% if not l.hidden and rec.status in ['done', 'failed'] %}<button class="snip" type="button" data-cut-from title="Cut from this line" aria-label="Cut from line {{ l.n }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.500" cy="6.500" r="2.500"/><circle cx="6.500" cy="17.500" r="2.500"/><path d="M8.500 8l11 8.500M8.500 16l11-8.500"/></svg></button>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="cutbar" data-cutbar hidden role="group" aria-label="Cut lines out">
+      <span data-cutbar-say></span>
+      <span class="grow"></span>
+      <button class="quiet" type="button" data-cutbar-cancel>Cancel</button>
+      <button class="primary" type="button" data-cutbar-go>Cut out</button>
+    </div>
+  </section>
+  {% elif rec.status == 'done' %}
+  <div class="state"><h2>No speech</h2><p>Nothing was said in this recording, or all of it was forgotten.</p></div>
+  {% endif %}
+
+  {% if lines and rec.tagged %}
+  {# Shown next to a selected word. One form teaches a word, a person or a company. #}
+  <button class="teach-tip" type="button" data-teach-open hidden>Teach this</button>
+  <form class="teach" data-teach-form hidden aria-label="Teach this">
+    <div class="kinds" role="radiogroup" aria-label="What this is">
+      <button type="button" role="radio" aria-checked="true" data-kind="word">Word</button>
+      <button type="button" role="radio" aria-checked="false" data-kind="person">Person</button>
+      <button type="button" role="radio" aria-checked="false" data-kind="company">Company</button>
+    </div>
+    <input name="text" maxlength="60" dir="auto" required autocomplete="off" aria-label="The word or name">
+    <textarea name="meaning" rows="2" maxlength="300" dir="auto" placeholder="What it means, in your words" aria-label="What it means"></textarea>
+    {% if firms %}<label class="pick" data-for-kind="word"><span>Belongs to</span><select name="company_id">{{ firm_options(firms, rec.companies[0].id if rec.companies | length == 1 else none) }}</select></label>{% endif %}
+    <div class="row end">
+      <button class="quiet" type="button" data-teach-close>Cancel</button>
+      <button class="primary" type="submit">Save</button>
+    </div>
+  </form>
+  {% endif %}
+</article>

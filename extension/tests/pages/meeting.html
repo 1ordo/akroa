@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-Akroa -->
+<!-- A stand-in for a meeting page, for tests only. It behaves the way a call
+     page does where it matters: before joining there is only a muted preview,
+     and once joined, other people's sound plays from an <audio> element whose
+     source is a live stream. The "other people" are a generated tone. -->
+<meta charset="utf-8">
+<title>Stand-in meeting</title>
+<style>
+  body { font: 15px system-ui; margin: 40px; background: #111; color: #eee; }
+  button { font: inherit; padding: 8px 14px; }
+</style>
+<h1>Stand-in meeting</h1>
+<p id="where">Waiting room</p>
+<button id="join">Join</button>
+<button id="leave" hidden>Leave</button>
+<video id="preview" muted></video>
+<script>
+  const loudness = Number(new URLSearchParams(location.search).get("gain")) || 0.25;
+  const hz = Number(new URLSearchParams(location.search).get("hz")) || 880;
+  let context = null;
+  let voice = null;
+
+  document.getElementById("join").onclick = async () => {
+    context = new AudioContext();
+    const tone = context.createOscillator();
+    tone.frequency.value = hz;
+    const level = context.createGain();
+    level.gain.value = loudness;
+    const remote = context.createMediaStreamDestination();
+    tone.connect(level).connect(remote);
+    tone.start();
+    voice = new Audio();
+    voice.srcObject = remote.stream;
+    document.body.append(voice);
+    await voice.play();
+    document.getElementById("where").textContent = "In the call";
+    document.getElementById("join").hidden = true;
+    document.getElementById("leave").hidden = false;
+  };
+
+  document.getElementById("leave").onclick = () => {
+    voice.pause();
+    voice.remove();
+    context.close();
+    document.getElementById("where").textContent = "You left";
+    document.getElementById("leave").hidden = true;
+  };
+</script>

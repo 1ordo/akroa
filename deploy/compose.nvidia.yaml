@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# For a machine with an NVIDIA GPU and the NVIDIA Container Toolkit. Use it
+# after compose.cpu.yaml: it keeps Speaches and gives it the GPU.
+#
+#   In .env:  COMPOSE_FILE=compose.yaml:compose.cpu.yaml:compose.nvidia.yaml
+#             ASR_MODEL=Systran/faster-whisper-large-v3
+services:
+  asr:
+    image: ${ASR_IMAGE:-ghcr.io/speaches-ai/speaches:latest-cuda}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    mem_limit: ${ASR_MEMORY:-12g}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The app icon: the mark on black, inside the margin macOS icons keep. AppIcon.icns is made from this file. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#000"/>
+  <rect x="104" y="104" width="816" height="816" rx="181" fill="none" stroke="#2a2a2e" stroke-width="8"/>
+  <g fill="#ff5a3c" transform="translate(288.8 292.5) scale(18.6)">
+    <path d="M2.304 18.244 10.704 3.844a1.5 1.5 0 0 1 2.592 0l8.4 14.4a1.5 1.5 0 0 1-2.592 1.512L12 7.578 4.896 19.756a1.5 1.5 0 0 1-2.592-1.512z"/>
+    <circle cx="12" cy="16.8" r="2.4"/>
+  </g>
+</svg>

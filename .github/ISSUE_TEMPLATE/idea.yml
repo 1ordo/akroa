@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+name: Idea
+description: Something Akroa should do, or do differently
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The situation, not the solution. "I record in German and the points come out in English" tells us more than "add a language setting".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Does it change what is kept, sent or shared
+      description: Akroa's rules on Private recordings, memory and voices are in server/README.md. Say if your idea touches them.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you build it
+      options:
+        - label: I can send a pull request for this

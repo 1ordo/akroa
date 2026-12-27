@@ -1,0 +1,12 @@
+.build/
+build/
+*.xcuserstate
+.DS_Store
+.swiftpm/
+# Recordings and local settings never belong in the repo.
+*.aac
+*.m4a
+*.wav
+*.caf
+*.env
+*.local

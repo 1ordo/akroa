@@ -1,0 +1,30 @@
+[project]
+name = "akroa-server"
+version = "0.1.0"
+description = "Receives recordings from the Akroa apps, transcribes them on your own machine and keeps what you allow."
+license = "LicenseRef-Akroa"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.12",
+    "segno>=1.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "mcp>=1.12",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-q -p no:cacheprovider"
+faulthandler_timeout = 90
+markers = ["private_full: the server runs with PRIVATE_PROCESSING=full, so Private recordings are transcribed"]
+
+[tool.uv]
+package = false

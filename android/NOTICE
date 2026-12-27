@@ -1,0 +1,31 @@
+Akroa for Android
+Copyright 2026 Mohamed Yousry
+
+Licensed under the Apache License, Version 2.0, with the Commons Clause
+License Condition v1.0. The licence does not grant the right to sell the
+software. See LICENSE.
+
+Parts that come from others
+
+  Icon shapes
+    The vector paths in app/src/main/res/drawable/ic_*.xml follow Material Icons
+    by Google. Apache License 2.0.
+
+  Libraries built into the app (none of their code is in this repository)
+    AndroidX: Core, Activity, Fragment, Lifecycle, Compose, Material 3,
+      WorkManager, Biometric, CameraX            Apache License 2.0
+    CameraX camera-core also declares the BSD 3-Clause License
+      for a part it bundles.
+    Kotlin standard library, kotlinx.coroutines,
+      kotlinx.serialization                      Apache License 2.0
+    OkHttp and Okio, by Square                   Apache License 2.0
+    ZXing core                                   Apache License 2.0
+    Guava, Dagger annotations, JSpecify,
+      Error Prone annotations, brought in by
+      the libraries above                        Apache License 2.0
+    Checker Framework qualifiers                 MIT License
+
+  Used for tests only
+    TestNG                                       Apache License 2.0
+
+The app uses no Google Play services, no analytics and no crash reporting service.

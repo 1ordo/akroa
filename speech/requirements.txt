@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+httpx
+numpy
+sherpa-onnx==2.0.4
+pytest

@@ -1,0 +1,16 @@
+{
+  "app_name": "Akroa",
+  "onb_welcome_body": "Press to record the room, press again to stop. Nothing ever starts by itself, and the iPhone's own microphone sign stays visible the whole time.",
+  "onb_mic_denied": "The microphone is off for this app. Turn it on in the iPhone's Settings to record.",
+  "onb_notif_body": "A notification tells you when a call stopped a recording, or when a short one was not kept.",
+  "cant_start_call_text": "The microphone belongs to the call while it is active.",
+  "set_lock_title": "Ask for Face ID or passcode",
+  "set_lock_desc": "Needed to open the app. A recording that is running keeps going.",
+  "set_lock_unavailable": "Set a passcode on this iPhone first.",
+  "lock_reason": "Open Akroa",
+  "set_paste": "Paste link",
+  "set_wifi_wait": "Waiting for Wi-Fi",
+  "set_mic_auto": "The one the iPhone picks",
+  "set_mic_desc": "The iPhone lists a microphone only while it is connected. A Bluetooth headset sounds worse than the phone's own microphone.",
+  "set_mic_away": "%1$@ is not connected, so the iPhone picks."
+}

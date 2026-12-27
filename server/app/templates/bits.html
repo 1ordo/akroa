@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: LicenseRef-Akroa -#}
+{# The mark is drawn here once. Changing the logo means changing this macro and static/mark.svg. #}
+{% macro mark() %}<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.304 18.244 10.704 3.844a1.5 1.5 0 0 1 2.592 0l8.4 14.4a1.5 1.5 0 0 1-2.592 1.512L12 7.578 4.896 19.756a1.5 1.5 0 0 1-2.592-1.512z"/><circle cx="12" cy="16.8" r="2.4"/></svg>{% endmacro %}
+{% macro pill(status) %}{% if status != 'done' %}<span class="tag status {{ status }}" data-pill>{% if status in ['receiving', 'processing'] %}<i class="spin" aria-hidden="true"></i>{% endif %}{{ {'receiving': 'Receiving', 'queued': 'Waiting', 'processing': 'Working', 'failed': 'Failed', 'waiting': 'Needs you', 'unprocessed': 'Not processed'}[status] }}</span>{% endif %}{% endmacro %}
+{% macro mode_tag(mode) %}<span class="tag mode {{ mode }}">{{ 'Work' if mode == 'work' else 'Private' }}</span>{% endmacro %}
+{# The companies a page can be narrowed to. `base` is the page, `extra` what else its address carries.
+   `shared` is for the Words page, which can also show the words that belong to all companies. #}
+{% macro firm_chips(firms, firm, base, extra='', swap='', shared=none) %}{% if firms %}<div class="filter firms" role="group" aria-label="Company">
+  <a class="chip" href="{{ base }}{{ ('?' ~ extra) if extra else '' }}"{% if swap %} data-swap="{{ swap }}"{% endif %} {% if firm is none and not shared %}aria-current="true"{% endif %}>All{% if shared is none %} companies{% endif %}</a>
+  {% if shared is not none %}<a class="chip" href="{{ base }}?company=none" {% if shared %}aria-current="true"{% endif %}>For all companies</a>{% endif %}
+  {% for f in firms %}<a class="chip" href="{{ base }}?{{ (extra ~ '&') if extra else '' }}company={{ f.id }}"{% if swap %} data-swap="{{ swap }}"{% endif %} {% if firm == f.id %}aria-current="true"{% endif %}><span dir="auto">{{ f.name }}</span></a>
+  {% endfor %}</div>{% endif %}{% endmacro %}
+{% macro firm_options(firms, chosen, blank='All companies') %}<option value="">{{ blank }}</option>{% for f in firms %}<option value="{{ f.id }}"{% if chosen == f.id %} selected{% endif %}>{{ f.name }}</option>{% endfor %}{% endmacro %}
+{% macro source(f) %}<a class="src" href="/recordings/{{ f.rec }}#L{{ f.line }}" title="Open the line where it was said"><span dir="auto">{{ f.title or 'Untitled recording' }}</span>, line {{ f.line }}</a>{% endmacro %}

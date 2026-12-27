@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: LicenseRef-Akroa
+# A route for a Traefik you already run, as a file-provider file. Change the
+# host name, the entry point and the certificate resolver to yours.
+#
+# The server checks a token or a sign-in on every path. This file adds what a
+# proxy is for: HTTPS only, a header that keeps search engines away, and a
+# limit on how fast one address may ask.
+http:
+  routers:
+    akroa:
+      entryPoints: [websecure]
+      rule: Host(`akroa.example.com`)
+      service: akroa
+      middlewares: [akroa-headers, akroa-rate]
+      tls:
+        certResolver: letsencrypt
+  middlewares:
+    akroa-headers:
+      headers:
+        stsSeconds: 31536000
+        customResponseHeaders:
+          X-Robots-Tag: "noindex, nofollow, noarchive"
+    akroa-rate:
+      rateLimit:
+        average: 20
+        burst: 60
+        period: 1s
+  services:
+    akroa:
+      loadBalancer:
+        servers:
+          - url: http://akroa-server:8000

@@ -1,0 +1,18 @@
+Akroa
+Copyright 2026 Mohamed Yousry
+
+Licensed under the Apache License, Version 2.0, with the Commons Clause
+License Condition v1.0. The licence does not grant the right to sell the
+software. See LICENSE.
+
+Parts that come from others, and where their notices are:
+
+  mac/THIRD_PARTY_NOTICES.md   code adapted from MIT licensed projects
+  mac/NOTICE, ios/NOTICE       the Mac and iPhone apps
+  android/NOTICE               the Android app and the libraries built into it
+  THIRD_PARTY.md               every library, model, icon and data set that
+                               is shipped or downloaded, with its licence
+
+The speech service bundles voice vectors made from LibriSpeech dev-clean
+(Vassil Panayotov, Guoguo Chen, Daniel Povey and Sanjeev Khudanpur, CC BY 4.0,
+https://www.openslr.org/12) and from public-domain LibriVox recordings.
